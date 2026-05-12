@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistent AI Intern – Optima Call</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0a0a0f;color:#f4f4f5;overflow:hidden;height:100vh;}
+
+  .deck{width:100%;height:100vh;position:relative;}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;opacity:0;transition:opacity .4s ease;}
+  .slide.active{display:flex;opacity:1;}
+
+  /* NAV */
+  .nav{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:100;}
+  .nav button{background:#27272a;border:1px solid #3f3f46;color:#a1a1aa;border-radius:8px;padding:8px 18px;font-size:14px;cursor:pointer;transition:all .2s;}
+  .nav button:hover{background:#3f3f46;color:#fff;}
+  .nav button:disabled{opacity:.3;cursor:default;}
+  .dots{display:flex;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:#3f3f46;cursor:pointer;transition:all .2s;}
+  .dot.active{background:#3b82f6;transform:scale(1.3);}
+  .slide-num{font-size:12px;color:#52525b;min-width:40px;text-align:center;}
+
+  /* BADGE */
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
+  .badge-blue{background:#1d4ed820;border:1px solid #3b82f6;color:#60a5fa;}
+  .badge-green{background:#16a34a20;border:1px solid #22c55e;color:#4ade80;}
+  .badge-orange{background:#d9770620;border:1px solid #f97316;color:#fb923c;}
+  .badge-purple{background:#7c3aed20;border:1px solid #8b5cf6;color:#a78bfa;}
+
+  /* SLIDE 1 - TITLE */
+  .slide-title{text-align:center;}
+  .slide-title .logo-row{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:48px;}
+  .slide-title .logo-icon{width:56px;height:56px;background:linear-gradient(135deg,#3b82f6,#7c3aed);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;}
+  .slide-title .company{font-size:14px;color:#71717a;font-weight:600;letter-spacing:.1em;text-transform:uppercase;}
+  .slide-title h1{font-size:52px;font-weight:800;line-height:1.1;background:linear-gradient(135deg,#fff 30%,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px;}
+  .slide-title .subtitle{font-size:18px;color:#71717a;margin-bottom:40px;}
+  .slide-title .tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+  /* HEADINGS */
+  .slide-header{width:100%;max-width:960px;}
+  .slide-label{font-size:11px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px;}
+  .slide-h{font-size:38px;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.2;}
+  .slide-sub{font-size:15px;color:#71717a;margin-bottom:36px;}
+
+  /* CARDS */
+  .cards{display:grid;gap:16px;width:100%;max-width:960px;}
+  .cards-3{grid-template-columns:repeat(3,1fr);}
+  .cards-2{grid-template-columns:repeat(2,1fr);}
+  .card{background:#18181b;border:1px solid #27272a;border-radius:14px;padding:24px;transition:border-color .2s;}
+  .card:hover{border-color:#3b82f6;}
+  .card .card-icon{font-size:28px;margin-bottom:12px;}
+  .card h3{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;}
+  .card p{font-size:13px;color:#71717a;line-height:1.6;}
+  .card .card-badge{margin-top:12px;}
+
+  /* FLOW */
+  .flow{display:flex;align-items:center;gap:0;width:100%;max-width:960px;flex-wrap:nowrap;}
+  .flow-step{flex:1;background:#18181b;border:1px solid #27272a;border-radius:12px;padding:18px 14px;text-align:center;}
+  .flow-step .fs-num{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin:0 auto 10px;}
+  .flow-step .fs-icon{font-size:22px;margin-bottom:8px;}
+  .flow-step h4{font-size:12px;font-weight:700;color:#fff;margin-bottom:4px;}
+  .flow-step p{font-size:11px;color:#71717a;line-height:1.5;}
+  .flow-arrow{font-size:20px;color:#3f3f46;margin:0 6px;flex-shrink:0;}
+
+  /* MOCKUP */
+  .mockup-wrap{position:relative;width:100%;max-width:960px;display:flex;gap:32px;align-items:flex-start;}
+  .mockup-tray{flex:1;}
+  .mockup-tray h3{font-size:13px;font-weight:700;color:#71717a;text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;}
+  .taskbar{background:#1a1a1e;border:1px solid #27272a;border-radius:10px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .tray-icons{display:flex;align-items:center;gap:8px;}
+  .tray-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;background:#27272a;}
+  .tray-icon.highlight{background:linear-gradient(135deg,#3b82f6,#7c3aed);box-shadow:0 0 12px #3b82f650;cursor:pointer;}
+  .tray-time{font-size:11px;color:#71717a;text-align:right;line-height:1.4;}
+  .chat-window{flex:1.4;background:#18181b;border:1px solid #27272a;border-radius:14px;overflow:hidden;}
+  .chat-header{background:linear-gradient(135deg,#1d4ed8,#7c3aed);padding:14px 18px;display:flex;align-items:center;gap:10px;}
+  .chat-header .avatar{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .chat-header .ch-info h4{font-size:13px;font-weight:700;color:#fff;}
+  .chat-header .ch-info p{font-size:11px;color:rgba(255,255,255,.7);}
+  .chat-body{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:200px;}
+  .msg{max-width:85%;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.6;}
+  .msg-bot{background:#1f1f23;border:1px solid #27272a;color:#d4d4d8;align-self:flex-start;border-radius:4px 10px 10px 10px;}
+  .msg-user{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;align-self:flex-end;border-radius:10px 10px 4px 10px;}
+  .chat-input{border-top:1px solid #27272a;padding:12px 14px;display:flex;gap:8px;}
+  .chat-input input{flex:1;background:#0f0f12;border:1px solid #3f3f46;border-radius:8px;padding:8px 12px;color:#f4f4f5;font-size:12px;font-family:inherit;}
+  .chat-input button{background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-size:12px;cursor:pointer;}
+
+  /* SECURITY TABLE */
+  .sec-table{width:100%;max-width:960px;border-collapse:collapse;}
+  .sec-table th{padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#52525b;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #27272a;}
+  .sec-table td{padding:14px 20px;font-size:13px;border-bottom:1px solid #1f1f23;color:#d4d4d8;}
+  .sec-table tr:last-child td{border-bottom:none;}
+  .sec-table .dept{font-weight:700;color:#fff;}
+  .check{color:#4ade80;font-size:16px;}
+  .cross{color:#f87171;font-size:16px;}
+  .partial{color:#fb923c;font-size:16px;}
+
+  /* DB SLIDE */
+  .db-row{display:flex;gap:16px;width:100%;max-width:960px;}
+  .db-card{flex:1;background:#18181b;border:1px solid #27272a;border-radius:12px;padding:20px;}
+  .db-card h3{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .db-card .db-type{font-size:11px;color:#71717a;margin-bottom:14px;}
+  .db-field{background:#0f0f12;border-radius:6px;padding:8px 12px;font-size:11px;color:#a1a1aa;margin-bottom:6px;font-family:monospace;}
+  .db-field span{color:#60a5fa;}
+
+  /* STEPS */
+  .steps{width:100%;max-width:960px;display:flex;flex-direction:column;gap:14px;}
+  .step-row{display:flex;align-items:flex-start;gap:16px;background:#18181b;border:1px solid #27272a;border-radius:12px;padding:18px 22px;}
+  .step-num{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;}
+  .step-body h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;}
+  .step-body p{font-size:12px;color:#71717a;line-height:1.6;}
+  .step-time{margin-left:auto;font-size:11px;color:#3b82f6;font-weight:700;white-space:nowrap;padding-left:16px;}
+
+  /* BENEFITS */
+  .benefit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:960px;}
+  .benefit{background:#18181b;border:1px solid #27272a;border-radius:12px;padding:20px;text-align:center;}
+  .benefit .big{font-size:36px;font-weight:800;background:linear-gradient(135deg,#3b82f6,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .benefit p{font-size:12px;color:#71717a;margin-top:6px;line-height:1.5;}
+
+  /* FINAL */
+  .final-center{text-align:center;max-width:700px;}
+  .final-center h1{font-size:44px;font-weight:800;background:linear-gradient(135deg,#fff,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px;}
+  .final-center p{font-size:16px;color:#71717a;margin-bottom:36px;line-height:1.7;}
+  .contact-box{background:#18181b;border:1px solid #27272a;border-radius:14px;padding:24px 36px;display:inline-block;}
+  .contact-box .name{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;}
+  .contact-box .role{font-size:12px;color:#71717a;}
+  .contact-box .email{font-size:13px;color:#3b82f6;margin-top:8px;}
+
+  /* BG DECORATION */
+  .bg-glow{position:fixed;pointer-events:none;border-radius:50%;filter:blur(120px);opacity:.07;}
+  .bg-glow-1{width:600px;height:600px;background:#3b82f6;top:-200px;right:-200px;}
+  .bg-glow-2{width:500px;height:500px;background:#7c3aed;bottom:-200px;left:-200px;}
+</style>
+</head>
+<body>
+
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide slide-title active" id="s1">
+    <div class="logo-row">
+      <div class="logo-icon">🤖</div>
+      <div>
+        <div class="company">Optima Call · 2026</div>
+      </div>
+    </div>
+    <h1>Asistent AI Intern</h1>
+    <p class="subtitle">Informatii instantanee pentru fiecare departament, direct pe desktop</p>
+    <div class="tags">
+      <span class="badge badge-blue">HR</span>
+      <span class="badge badge-green">Financiar</span>
+      <span class="badge badge-purple">IT</span>
+      <span class="badge badge-orange">Date live din DB</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: PROBLEMA -->
+  <div class="slide" id="s2">
+    <div class="slide-header">
+      <div class="slide-label">Context</div>
+      <div class="slide-h">Problema actuala</div>
+      <div class="slide-sub">Angajatii pierd timp cautand informatii dispersate in mailuri, foldere si documente</div>
+    </div>
+    <div class="cards cards-3">
+      <div class="card">
+        <div class="card-icon">📧</div>
+        <h3>Informatii dispersate</h3>
+        <p>Politicile HR, procedurile financiare si documentatia IT sunt in locuri diferite, greu de gasit rapid.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⏳</div>
+        <h3>Timp pierdut</h3>
+        <p>Angajatii intrerup colegii IT sau HR pentru intrebari simple care au deja raspuns documentat.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔓</div>
+        <h3>Fara control acces</h3>
+        <p>Nu exista un sistem care sa filtreze ce informatii vede fiecare departament in mod automat.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: SOLUTIA -->
+  <div class="slide" id="s3">
+    <div class="slide-header">
+      <div class="slide-label">Solutia</div>
+      <div class="slide-h">Chatbot AI pe desktop Windows</div>
+      <div class="slide-sub">Un asistent inteligent, intotdeauna disponibil, fara instalare complexa</div>
+    </div>
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-icon">💬</div>
+        <h3>Chat instant in system tray</h3>
+        <p>Iconita in bara de jos (langa ceas). Un click si fereastra de chat apare. Fara browser, fara login suplimentar.</p>
+        <div class="card-badge"><span class="badge badge-blue">Extract & Run</span></div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <h3>Raspunsuri personalizate per rol</h3>
+        <p>AI-ul stie automat din ce departament esti (din Active Directory) si iti raspunde doar la intrebarile relevante.</p>
+        <div class="card-badge"><span class="badge badge-purple">Bazat pe AD Groups</span></div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗄️</div>
+        <h3>Date live din baze de date</h3>
+        <p>Se conecteaza la SQL Server, HR DB, sisteme financiare — raspunsurile reflecta datele reale, nu documente statice.</p>
+        <div class="card-badge"><span class="badge badge-green">Real-time</span></div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏠</div>
+        <h3>100% intern, date securizate</h3>
+        <p>Serverul ruleaza in reteaua Optima Call. Nicio data nu iese in exterior. Conversatiile sunt stocate intern.</p>
+        <div class="card-badge"><span class="badge badge-orange">On-premise</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: MOCKUP UI -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <div class="slide-label">Design</div>
+      <div class="slide-h">Cum arata pe desktop</div>
+      <div class="slide-sub">Agentul da click pe iconita din bara Windows si incepe conversatia</div>
+    </div>
+    <div class="mockup-wrap">
+      <div class="mockup-tray">
+        <h3>Bara de activitati Windows</h3>
+        <div class="taskbar">
+          <div style="font-size:12px;color:#52525b;">● Taskbar</div>
+          <div class="tray-icons">
+            <div class="tray-icon">🔊</div>
+            <div class="tray-icon">📶</div>
+            <div class="tray-icon">🔋</div>
+            <div class="tray-icon highlight" title="Asistent AI Intern">🤖</div>
+            <div class="tray-time">14:32<br>12.05.2026</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px 16px;background:#1f1f23;border:1px solid #27272a;border-radius:8px;font-size:12px;color:#71717a;text-align:center;">
+          ↑ Click pe iconi&#x21a9; pentru a deschide chat-ul
+        </div>
+        <div style="margin-top:24px;">
+          <h3>Avantaje pentru agenti</h3>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+            <div style="background:#18181b;border:1px solid #27272a;border-radius:8px;padding:10px 14px;font-size:12px;color:#a1a1aa;">✅ &nbsp;Fara instalare — extract & run</div>
+            <div style="background:#18181b;border:1px solid #27272a;border-radius:8px;padding:10px 14px;font-size:12px;color:#a1a1aa;">✅ &nbsp;Recunoaste automat userul Windows</div>
+            <div style="background:#18181b;border:1px solid #27272a;border-radius:8px;padding:10px 14px;font-size:12px;color:#a1a1aa;">✅ &nbsp;Porneste la fiecare deschidere</div>
+            <div style="background:#18181b;border:1px solid #27272a;border-radius:8px;padding:10px 14px;font-size:12px;color:#a1a1aa;">✅ &nbsp;Nu necesita drepturi de administrator</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="avatar">🤖</div>
+          <div class="ch-info">
+            <h4>Asistent AI Intern</h4>
+            <p>Departament HR · ion.popescu</p>
+          </div>
+        </div>
+        <div class="chat-body">
+          <div class="msg msg-bot">Buna ziua! Sunt asistentul tau intern. Te pot ajuta cu informatii despre concedii, proceduri HR sau politici interne. Cu ce te pot ajuta azi?</div>
+          <div class="msg msg-user">Cate zile de concediu mai am disponibile?</div>
+          <div class="msg msg-bot">Conform datelor din sistem, <b>mai ai 14 zile de concediu</b> disponibile pentru anul 2026. Ai folosit 6 din cele 20 alocate. Doresti sa initializezi o cerere de concediu?</div>
+          <div class="msg msg-user">Da, vreau 5 zile in saptamana viitoare</div>
+          <div class="msg msg-bot">Am notat. Te rog sa depui cererea formal prin procedura standard. Ai nevoie de formularul de concediu sau de contactul managerului tau direct?</div>
+        </div>
+        <div class="chat-input">
+          <input type="text" placeholder="Scrie un mesaj...">
+          <button>➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: CUM FUNCTIONEAZA -->
+  <div class="slide" id="s5">
+    <div class="slide-header">
+      <div class="slide-label">Arhitectura</div>
+      <div class="slide-h">Cum functioneaza</div>
+      <div class="slide-sub">Fiecare intrebare parcurge un flow securizat inainte sa primeasca raspuns</div>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="fs-num">1</div>
+        <div class="fs-icon">💬</div>
+        <h4>Angajat intreaba</h4>
+        <p>Click pe iconita tray, scrie intrebarea in fereastra chat</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="fs-num">2</div>
+        <div class="fs-icon">👤</div>
+        <h4>Identificare AD</h4>
+        <p>Serverul detecteaza userul Windows si grupurile Active Directory</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="fs-num">3</div>
+        <div class="fs-icon">🔐</div>
+        <h4>Filtru departament</h4>
+        <p>Se stabileste ce informatii are voie sa acceseze</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="fs-num">4</div>
+        <div class="fs-icon">🗄️</div>
+        <h4>Query DB live</h4>
+        <p>Se extrag datele relevante din baza de date a departamentului</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="fs-num">5</div>
+        <div class="fs-icon">🤖</div>
+        <h4>Raspuns AI</h4>
+        <p>Claude formuleaza raspunsul in limba romana, clar si precis</p>
+      </div>
+    </div>
+    <div style="margin-top:28px;background:#18181b;border:1px solid #27272a;border-radius:10px;padding:16px 24px;width:100%;max-width:960px;">
+      <div style="font-size:12px;color:#71717a;line-height:1.8;">
+        <b style="color:#3b82f6;">Important:</b> AI-ul nu ruleaza query-uri SQL direct — serverul Python face query-urile predefinite si trimite rezultatele catre AI.
+        Asta inseamna ca un agent HR <b style="color:#fff;">nu poate accesa niciodata date financiare</b>, chiar daca incearca sa intrebe.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: SECURITATE -->
+  <div class="slide" id="s6">
+    <div class="slide-header">
+      <div class="slide-label">Securitate</div>
+      <div class="slide-h">Izolare completa pe departamente</div>
+      <div class="slide-sub">Controlul accesului se face pe server, nu pe client — nu poate fi ocolit</div>
+    </div>
+    <table class="sec-table">
+      <thead>
+        <tr>
+          <th>Departament</th>
+          <th>Date HR</th>
+          <th>Date Financiare</th>
+          <th>Date IT / Sisteme</th>
+          <th>Acces</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dept">👔 HR</td>
+          <td><span class="check">✓</span> Complet</td>
+          <td><span class="cross">✗</span> Blocat</td>
+          <td><span class="cross">✗</span> Blocat</td>
+          <td><span class="badge badge-blue">HR Only</span></td>
+        </tr>
+        <tr>
+          <td class="dept">💰 Financiar</td>
+          <td><span class="cross">✗</span> Blocat</td>
+          <td><span class="check">✓</span> Complet</td>
+          <td><span class="cross">✗</span> Blocat</td>
+          <td><span class="badge badge-green">Financiar Only</span></td>
+        </tr>
+        <tr>
+          <td class="dept">🖥️ IT</td>
+          <td><span class="partial">◐</span> General</td>
+          <td><span class="partial">◐</span> General</td>
+          <td><span class="check">✓</span> Complet</td>
+          <td><span class="badge badge-purple">Full Access</span></td>
+        </tr>
+        <tr>
+          <td class="dept">📞 Sales / Altii</td>
+          <td><span class="cross">✗</span> Blocat</td>
+          <td><span class="cross">✗</span> Blocat</td>
+          <td><span class="cross">✗</span> Blocat</td>
+          <td><span class="badge badge-orange">Fara acces</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:20px;background:#18181b;border:1px solid #27272a;border-radius:10px;padding:14px 22px;width:100%;max-width:960px;font-size:12px;color:#71717a;">
+      🔒 &nbsp;Izolarea e implementata la nivel de server Flask + Active Directory. Clientul (exe-ul de pe statia agentului) nu contine nicio logica de securitate — totul e controlat central.
+    </div>
+  </div>
+
+  <!-- SLIDE 7: DATE LIVE -->
+  <div class="slide" id="s7">
+    <div class="slide-header">
+      <div class="slide-label">Integrare</div>
+      <div class="slide-h">Conectare la baze de date live</div>
+      <div class="slide-sub">AI-ul raspunde cu date reale, nu cu informatii statice din documente</div>
+    </div>
+    <div class="db-row">
+      <div class="db-card">
+        <h3>👔 HR Database</h3>
+        <div class="db-type">SQL Server / MySQL</div>
+        <div class="db-field"><span>angajati</span> — date personale, departament</div>
+        <div class="db-field"><span>concedii</span> — zile disponibile, cereri</div>
+        <div class="db-field"><span>pontaj</span> — ore lucrate, prezenta</div>
+        <div class="db-field"><span>contracte</span> — tip contract, data expirare</div>
+      </div>
+      <div class="db-card">
+        <h3>💰 Financiar Database</h3>
+        <div class="db-type">SQL Server / ERP (Saga, etc.)</div>
+        <div class="db-field"><span>facturi</span> — status, termene plata</div>
+        <div class="db-field"><span>bugete</span> — alocat vs. cheltuit</div>
+        <div class="db-field"><span>rapoarte</span> — lunare, trimestriale</div>
+        <div class="db-field"><span>furnizori</span> — contracte, conditii</div>
+      </div>
+      <div class="db-card">
+        <h3>🖥️ IT Database</h3>
+        <div class="db-type">SQLite / Active Directory</div>
+        <div class="db-field"><span>echipamente</span> — inventar, alocare</div>
+        <div class="db-field"><span>licente</span> — software, expirare</div>
+        <div class="db-field"><span>tickete</span> — istoric IT Analyzer</div>
+        <div class="db-field"><span>useri AD</span> — grupuri, parole, acces</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:12px;width:100%;max-width:960px;">
+      <div style="flex:1;background:#18181b;border:1px solid #27272a;border-radius:10px;padding:14px 18px;font-size:12px;color:#71717a;">
+        <b style="color:#4ade80;">✓ Compatibil cu:</b> SQL Server, MySQL, PostgreSQL, SQLite, Excel/CSV exportat
+      </div>
+      <div style="flex:1;background:#18181b;border:1px solid #27272a;border-radius:10px;padding:14px 18px;font-size:12px;color:#71717a;">
+        <b style="color:#60a5fa;">ℹ Adaugare DB noua:</b> O zi de lucru pentru conectarea unui sistem nou
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: PASI IMPLEMENTARE -->
+  <div class="slide" id="s8">
+    <div class="slide-header">
+      <div class="slide-label">Implementare</div>
+      <div class="slide-h">Plan in 4 pasi</div>
+      <div class="slide-sub">De la zero la productie in aproximativ 2-3 saptamani</div>
+    </div>
+    <div class="steps">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Server API + integrare AD</h4>
+          <p>Construim endpoint-ul de chat pe server (10.203.243.11), logica de identificare a departamentului din AD, sistem de sesiuni.</p>
+        </div>
+        <div class="step-time">3-4 zile</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Conectare baze de date + baza de cunostinte</h4>
+          <p>Conectam DB-urile HR, Financiar, IT. Definim ce intrebari poate raspunde AI-ul per departament si ce query-uri se executa.</p>
+        </div>
+        <div class="step-time">4-5 zile</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Aplicatia client (tray .exe)</h4>
+          <p>Construim fereastra de chat, iconita tray, auto-detectie user Windows. Compilam in .exe cu PyInstaller — un singur fisier.</p>
+        </div>
+        <div class="step-time">3-4 zile</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Testare + deploy pilot</h4>
+          <p>Testare cu un grup mic (5-10 angajati). Ajustam raspunsurile AI, corectam access rights, distribuim pe toate statiile.</p>
+        </div>
+        <div class="step-time">3-5 zile</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: BENEFICII -->
+  <div class="slide" id="s9">
+    <div class="slide-header">
+      <div class="slide-label">Valoare</div>
+      <div class="slide-h">Beneficii concrete</div>
+      <div class="slide-sub">Impact masurabil imediat dupa implementare</div>
+    </div>
+    <div class="benefit-grid">
+      <div class="benefit">
+        <div class="big">~70%</div>
+        <p>reducere intrebari repetitive catre HR si IT pentru informatii deja documentate</p>
+      </div>
+      <div class="benefit">
+        <div class="big">&lt;3s</div>
+        <p>timp de raspuns pentru orice intrebare, 24/7, fara a astepta un coleg disponibil</p>
+      </div>
+      <div class="benefit">
+        <div class="big">0€</div>
+        <p>cost licenta — ruleaza intern pe serverul Optima Call, fara abonamente externe</p>
+      </div>
+      <div class="benefit">
+        <div class="big">100%</div>
+        <p>date securizate — nicio informatie nu iese din reteaua interna Optima Call</p>
+      </div>
+      <div class="benefit">
+        <div class="big">Live</div>
+        <p>raspunsuri bazate pe date reale din DB, nu pe documente care se invechesc</p>
+      </div>
+      <div class="benefit">
+        <div class="big">Auto</div>
+        <p>actualizare automata — modifici datele in DB, AI-ul stie imediat, fara a edita nimic</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: FINAL -->
+  <div class="slide" id="s10">
+    <div class="final-center">
+      <div style="font-size:48px;margin-bottom:24px;">🤖</div>
+      <h1>Urmatorul pas</h1>
+      <p>Suntem pregatiti sa incepem dezvoltarea imediat. Avem deja infrastructura serverului si integrarea Active Directory operationala din proiectul IT Analyzer.</p>
+      <div style="display:flex;gap:16px;justify-content:center;margin-bottom:36px;flex-wrap:wrap;">
+        <span class="badge badge-blue">Server functional</span>
+        <span class="badge badge-green">AD integrat</span>
+        <span class="badge badge-purple">Claude API activ</span>
+        <span class="badge badge-orange">2–3 saptamani pana la productie</span>
+      </div>
+      <div class="contact-box">
+        <div class="name">Darius Fagaras</div>
+        <div class="role">IT Administrator · Optima Call</div>
+        <div class="email">darius.fagaras@optimacall.ro</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAVIGATION -->
+<div class="nav">
+  <button id="btn-prev" onclick="goTo(current-1)" disabled>← Inapoi</button>
+  <div class="dots" id="dots"></div>
+  <span class="slide-num" id="slide-num">1 / 10</span>
+  <button id="btn-next" onclick="goTo(current+1)">Inainte →</button>
+</div>
+
+<script>
+  const total = 10;
+  let current = 1;
+
+  const dotsEl = document.getElementById('dots');
+  for(let i=1;i<=total;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===1?' active':'');
+    d.onclick = ()=>goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n){
+    if(n<1||n>total) return;
+    document.getElementById('s'+current).classList.remove('active');
+    current = n;
+    document.getElementById('s'+current).classList.add('active');
+    document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===current-1));
+    document.getElementById('slide-num').textContent = current+' / '+total;
+    document.getElementById('btn-prev').disabled = current===1;
+    document.getElementById('btn-next').disabled = current===total;
+  }
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' ') goTo(current+1);
+    if(e.key==='ArrowLeft') goTo(current-1);
+    if(e.key==='Home') goTo(1);
+    if(e.key==='End') goTo(total);
+  });
+</script>
+</body>
+</html>
